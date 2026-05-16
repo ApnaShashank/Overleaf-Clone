@@ -11,16 +11,12 @@ export default function Preview({ html }) {
 
   const handleDownload = async () => {
     if (!previewRef.current) return;
-    
-    // Ensure all assets (especially fonts) are fully loaded
     await document.fonts.ready;
-    
-    // US Letter Metrics at 96 DPI
-    const widthPx = 816; // 8.5in * 96
-    const heightPx = 1056; // 11in * 96
+    const widthPx = 816;
+    const heightPx = 1056;
     
     const canvas = await html2canvas(previewRef.current, {
-      scale: 4, // Ultra-high resolution
+      scale: 3, 
       useCORS: true,
       allowTaint: true,
       backgroundColor: '#ffffff',
@@ -32,7 +28,6 @@ export default function Preview({ html }) {
       onclone: (clonedDoc) => {
         const preview = clonedDoc.getElementById('resume-preview-root');
         if (preview) {
-          // Force layout to be exactly what we expect in the PDF
           preview.style.transform = 'none';
           preview.style.boxShadow = 'none';
           preview.style.margin = '0';
@@ -40,8 +35,6 @@ export default function Preview({ html }) {
           preview.style.width = `${widthPx}px`;
           preview.style.height = `${heightPx}px`;
         }
-        
-        // Final cleanup of CSS that might interfere with rendering
         const styleTags = Array.from(clonedDoc.getElementsByTagName('style'));
         styleTags.forEach(tag => {
           if (tag.textContent) {
@@ -53,37 +46,47 @@ export default function Preview({ html }) {
     });
     
     const imgData = canvas.toDataURL('image/png', 1.0);
-    const pdf = new jsPDF({
-      orientation: 'portrait',
-      unit: 'mm',
-      format: 'letter'
-    });
-    
+    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
     const pdfWidth = pdf.internal.pageSize.getWidth();
     const pdfHeight = pdf.internal.pageSize.getHeight();
-    
-    // Use the full page since the capture already includes margins
     pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'SLOW');
-    pdf.save('resume.pdf');
+    pdf.save('paphra_document.pdf');
+  };
+
+  const handleWheel = (e) => {
+    if (e.ctrlKey) {
+      e.preventDefault();
+      if (e.deltaY < 0) {
+        setZoom(prev => Math.min(200, prev + 5));
+      } else {
+        setZoom(prev => Math.max(50, prev - 5));
+      }
+    }
   };
 
   return (
-    <div className="h-full bg-[#1e1e1e] flex flex-col relative overflow-hidden">
-      {/* Mini Toolbar */}
-      <div className="h-8 bg-[#252525] border-b border-gray-800 flex items-center justify-between px-3 z-10 shadow-sm">
-        <div className="flex items-center gap-2">
-           <div className="flex items-center bg-[#333] rounded px-2 py-0.5 gap-2">
-            <ZoomOut size={12} className="cursor-pointer text-gray-400 hover:text-white" onClick={() => setZoom(Math.max(50, zoom - 10))} />
-            <span className="text-[10px] font-mono text-gray-300 w-8 text-center">{zoom}%</span>
-            <ZoomIn size={12} className="cursor-pointer text-gray-400 hover:text-white" onClick={() => setZoom(Math.min(200, zoom + 10))} />
+    <div className="h-full bg-[var(--background)] flex flex-col relative overflow-hidden">
+      {/* Paphra Preview Toolbar */}
+      <div className="h-10 bg-[var(--header)] border-b border-[var(--border)] flex items-center justify-between px-4 z-10 shadow-md">
+        <div className="flex items-center gap-4">
+          <span className="text-gray-400 text-[10px] font-bold uppercase tracking-widest">Output — PDF View</span>
+          <div className="flex items-center bg-white/5 rounded-full px-3 py-1 gap-3">
+            <ZoomOut size={14} className="cursor-pointer text-gray-500 hover:text-[var(--accent-teal)] transition-colors" onClick={() => setZoom(Math.max(50, zoom - 10))} />
+            <span className="text-[10px] font-bold text-gray-400 w-10 text-center">{zoom}%</span>
+            <ZoomIn size={14} className="cursor-pointer text-gray-500 hover:text-[var(--accent-teal)] transition-colors" onClick={() => setZoom(Math.min(200, zoom + 10))} />
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <button onClick={handleDownload} className="text-gray-400 hover:text-white transition-colors" title="Download PDF">
-            <Download size={14} />
+        
+        <div className="flex items-center gap-4">
+          <button 
+            onClick={handleDownload} 
+            className="flex items-center gap-2 bg-[var(--accent-peach)] hover:bg-[#d6654b] text-white px-3 py-1 rounded-full text-[10px] font-bold transition-all shadow-md active:scale-95"
+          >
+            <Download size={14} /> EXPORT
           </button>
-          <button onClick={() => window.print()} className="text-gray-400 hover:text-white transition-colors" title="Print">
-            <Printer size={14} />
+          <div className="h-4 w-px bg-[var(--border)]"></div>
+          <button onClick={() => window.print()} className="text-gray-500 hover:text-white transition-colors">
+            <Printer size={16} />
           </button>
           <button 
             onClick={() => {
@@ -93,100 +96,57 @@ export default function Preview({ html }) {
                 document.exitFullscreen();
               }
             }}
-            className="text-gray-400 hover:text-white transition-colors"
-            title="Toggle Fullscreen"
+            className="text-gray-500 hover:text-white transition-colors"
           >
-            <Maximize size={14} />
+            <Maximize size={16} />
           </button>
         </div>
       </div>
 
       {/* Paper Viewport */}
-      <div className="flex-1 overflow-auto p-8 flex justify-center bg-[#121212] custom-scrollbar">
-        <div className="relative transition-all duration-300 ease-out origin-top" style={{ transform: `scale(${zoom / 100})` }}>
-          {/* Load LaTeX-style fonts */}
-          <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lmodern@1.0.0/dist/lmodern.css" />
-          
+      <div 
+        className="flex-1 overflow-auto p-4 md:p-8 bg-[var(--background)] custom-scrollbar"
+        onWheel={handleWheel}
+      >
+        <div 
+          className="mx-auto transition-all duration-300 ease-out origin-top" 
+          style={{ 
+            width: `calc(8.5in * ${zoom / 100})`,
+            minHeight: `calc(11in * ${zoom / 100})`,
+          }}
+        >
           <div 
             ref={previewRef}
             id="resume-preview-root"
-            className="w-[8.5in] min-h-[11in] transition-opacity duration-300"
+            className="w-[8.5in] min-h-[11in] origin-top-left"
             style={{ 
               backgroundColor: '#ffffff',
               color: '#000000',
-              boxShadow: zoom > 0 ? '0 20px 50px rgba(0,0,0,0.5)' : 'none',
+              boxShadow: zoom > 0 ? '0 10px 40px rgba(0,0,0,0.4)' : 'none',
               height: 'fit-content',
               padding: '24px 34px 28px 34px',
               fontFamily: '"Latin Modern Roman", "Computer Modern", serif',
               fontSize: '11pt',
               lineHeight: '1.15',
               overflow: 'visible',
-              boxSizing: 'border-box'
+              boxSizing: 'border-box',
+              transform: `scale(${zoom / 100})`,
             }}
           >
             <style jsx global>{`
-              .latex-preview-content { 
-                width: 100%;
-              }
-              .latex-preview-content h1 { 
-                font-size: 22pt; 
-                font-weight: 700;
-                text-align: center;
-                text-transform: uppercase;
-                font-variant: small-caps;
-                margin: 0;
-                line-height: 1;
-                margin-top: 18px;
-              }
-              .latex-preview-content h2 { 
-                font-size: 13.5pt; 
-                font-weight: 700; 
-                border-bottom: 1px solid #000; 
-                margin-top: 10px; 
-                margin-bottom: 5px; 
-                padding-bottom: 3px;
-                text-transform: uppercase;
-                letter-spacing: 0.3px;
-                width: 100%;
-                display: block;
-              }
-              .latex-preview-content h3 { 
-                font-size: 11pt; 
-                font-weight: 700; 
-                margin-top: 4px;
-                margin-bottom: 2px;
-              }
-              .latex-preview-content p { 
-                font-size: 9.5pt;
-                line-height: 1.08;
-                margin-top: 5px;
-                margin-bottom: 0;
-                text-align: justify;
-              }
-              .latex-preview-content a { 
-                color: #000; 
-                text-decoration: none;
-              }
-              .latex-preview-content ul {
-                list-style: none;
-                padding: 0;
-                margin: 0;
-              }
+              .latex-preview-content { width: 100%; }
+              .latex-preview-content h1 { font-size: 22pt; font-weight: 700; text-align: center; text-transform: uppercase; font-variant: small-caps; margin: 0; line-height: 1; margin-top: 18px; }
+              .latex-preview-content h2 { font-size: 13.5pt; font-weight: 700; border-bottom: 1px solid #000; margin-top: 10px; margin-bottom: 5px; padding-bottom: 3px; text-transform: uppercase; letter-spacing: 0.3px; width: 100%; display: block; }
+              .latex-preview-content h3 { font-size: 11pt; font-weight: 700; margin-top: 4px; margin-bottom: 2px; }
+              .latex-preview-content p { font-size: 9.5pt; line-height: 1.08; margin-top: 5px; margin-bottom: 0; text-align: justify; }
+              .latex-preview-content a { color: #000; text-decoration: none; }
+              .latex-preview-content ul { list-style: none; padding: 0; margin: 0; }
             `}</style>
             <div className="latex-preview-content" dangerouslySetInnerHTML={{ __html: html }} />
           </div>
         </div>
       </div>
-
-      {/* Floating Download Action (Overleaf Style) */}
-      <div className="absolute top-12 left-4 z-20">
-        <button 
-          onClick={handleDownload}
-          className="bg-[#47a141] hover:bg-[#3d8b38] text-white px-3 py-1.5 rounded-sm flex items-center gap-2 text-xs font-bold shadow-lg transition-all"
-        >
-          <Download size={14} /> Download PDF
-        </button>
-      </div>
     </div>
   );
 }
+

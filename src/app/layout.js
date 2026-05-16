@@ -12,8 +12,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Overleaf Clone - Professional LaTeX Editor",
-  description: "A professional-grade LaTeX editor built with Next.js",
+  title: "Paphra - Modern LaTeX Editor",
+  description: "A professional-grade LaTeX editor for high-fidelity PDF documents.",
 };
 
 export default function RootLayout({ children }) {
@@ -25,8 +25,9 @@ export default function RootLayout({ children }) {
     >
       <head>
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lmodern@1.0.0/dist/lmodern.css" />
       </head>
-      <body className="h-full bg-[#0e0e0e] text-white overflow-hidden" suppressHydrationWarning>
+      <body className="h-full bg-[var(--background)] text-white overflow-hidden" suppressHydrationWarning>
         {children}
       </body>
     </html>

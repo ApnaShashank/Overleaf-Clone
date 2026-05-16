@@ -5,12 +5,21 @@ import Editor from '@/components/Editor';
 import Preview from '@/components/Preview';
 import Sidebar from '@/components/Sidebar';
 import { parseLatex } from '@/utils/latexParser';
-import { Share2, Menu, Play, History, Settings, ChevronRight, HelpCircle, Upload } from 'lucide-react';
+import { Play, Upload, Code, Eye, PanelLeft, Download } from 'lucide-react';
 
 const initialLatex = `\\documentclass{article}
 \\begin{document}
 
-% Start writing your LaTeX document here
+% Welcome to Paphra - Your Modern LaTeX Editor
+\\section{Introduction}
+Paphra provides a clean and responsive environment for your LaTeX documents.
+
+\\section{Features}
+\\begin{itemize}
+    \\item High-fidelity PDF export
+    \\item Real-time preview
+    \\item Mobile-friendly design
+\\end{itemize}
 
 \\end{document}`;
 
@@ -20,26 +29,45 @@ export default function Home() {
   const [sections, setSections] = useState([]);
   const [isCompiling, setIsCompiling] = useState(false);
   const [editorWidth, setEditorWidth] = useState(50);
-  const [isDragging, setIsDragging] = useState(false);
+  const [sidebarWidth, setSidebarWidth] = useState(240);
+  const [activeResizer, setActiveResizer] = useState(null); // 'sidebar' or 'editor'
+  const [mobileView, setMobileView] = useState('editor');
+  const [showSidebar, setShowSidebar] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   // Load from localStorage on mount
   useEffect(() => {
-    const saved = localStorage.getItem('overleaf_clone_latex');
+    const saved = localStorage.getItem('paphra_latex');
     if (saved) setLatex(saved);
+    const savedSidebar = localStorage.getItem('paphra_sidebar_width');
+    if (savedSidebar) setSidebarWidth(parseInt(savedSidebar));
   }, []);
 
   // Auto-save to localStorage
   useEffect(() => {
-    localStorage.setItem('overleaf_clone_latex', latex);
+    localStorage.setItem('paphra_latex', latex);
   }, [latex]);
+
+  useEffect(() => {
+    localStorage.setItem('paphra_sidebar_width', sidebarWidth);
+  }, [sidebarWidth]);
 
   const compile = () => {
     setIsCompiling(true);
     setTimeout(() => {
-      // Extract sections for outline
       const matches = [...latex.matchAll(/\\section\*?\{([^}]*)\}/g)];
       setSections(matches.map(m => m[1]));
-
       const rendered = parseLatex(latex);
       setHtml(rendered);
       setIsCompiling(false);
@@ -49,25 +77,34 @@ export default function Home() {
   useEffect(() => {
     const timer = setTimeout(() => {
       compile();
-    }, 500); // Debounce
+    }, 500);
     return () => clearTimeout(timer);
   }, [latex]);
 
   const handleMouseMove = (e) => {
-    if (!isDragging) return;
-    // Calculate new width percentage. Sidebar is 256px wide.
-    const newWidth = ((e.clientX - 256) / (window.innerWidth - 256)) * 100; 
-    if (newWidth > 20 && newWidth < 80) {
-      setEditorWidth(newWidth);
+    if (!activeResizer || typeof window === 'undefined') return;
+
+    if (activeResizer === 'sidebar') {
+      const newWidth = e.clientX;
+      if (newWidth > 150 && newWidth < 400) {
+        setSidebarWidth(newWidth);
+      }
+    } else if (activeResizer === 'editor') {
+      const currentSidebarWidth = showSidebar ? sidebarWidth : 0;
+      const availableWidth = window.innerWidth - currentSidebarWidth;
+      const newWidth = ((e.clientX - currentSidebarWidth) / availableWidth) * 100; 
+      if (newWidth > 15 && newWidth < 85) {
+        setEditorWidth(newWidth);
+      }
     }
   };
 
   const handleMouseUp = () => {
-    setIsDragging(false);
+    setActiveResizer(null);
   };
 
   useEffect(() => {
-    if (isDragging) {
+    if (activeResizer) {
       window.addEventListener('mousemove', handleMouseMove);
       window.addEventListener('mouseup', handleMouseUp);
     } else {
@@ -78,15 +115,13 @@ export default function Home() {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
     };
-  }, [isDragging]);
+  }, [activeResizer]);
 
   const handleFileUpload = (e) => {
     const file = e.target.files[0];
     if (file) {
       const reader = new FileReader();
-      reader.onload = (event) => {
-        setLatex(event.target.result);
-      };
+      reader.onload = (event) => setLatex(event.target.result);
       reader.readAsText(file);
     }
   };
@@ -95,105 +130,119 @@ export default function Home() {
     const id = section.replace(/\s+/g, '-').toLowerCase();
     const element = document.getElementById(id);
     if (element) {
-      // Scroll smoothly with a little offset
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (isMobile) setMobileView('preview');
     }
   };
 
+  if (!mounted) return <div className="h-screen bg-[var(--background)]" />;
+
   return (
     <div 
-      className="flex flex-col h-screen overflow-hidden bg-[#0e0e0e] text-white"
-      style={{ cursor: isDragging ? 'col-resize' : 'default' }}
+      className="flex flex-col h-screen overflow-hidden bg-[var(--background)] text-white"
+      style={{ cursor: activeResizer ? 'col-resize' : 'default' }}
     >
-      {/* ... hidden file input ... */}
-      <input 
-        type="file" 
-        id="fileUpload" 
-        accept=".tex" 
-        className="hidden" 
-        onChange={handleFileUpload}
-      />
+      <input type="file" id="fileUpload" accept=".tex" className="hidden" onChange={handleFileUpload} />
       
-      {/* Top Header */}
-      <header className="h-12 border-b border-gray-800 flex items-center justify-between px-4 bg-[#1a1a1a]">
-        {/* ... header content ... */}
-        <div className="flex items-center gap-4">
-          <div className="w-7 h-7 bg-[#47a141] rounded-sm flex items-center justify-center font-bold italic text-white text-lg cursor-pointer" onClick={() => window.location.reload()}>O</div>
-          <div className="flex items-center gap-1 text-sm font-medium text-gray-300">
-            <span className="hover:text-white cursor-pointer transition-colors">Projects</span>
-            <ChevronRight size={14} className="text-gray-600" />
-            <span className="text-white">shashank_resume</span>
+      <header className="h-14 border-b border-[var(--border)] flex items-center justify-between px-4 bg-[var(--header)] z-30 shadow-lg">
+        <div className="flex items-center gap-6">
+          <div className="flex items-center gap-2 group cursor-pointer" onClick={() => {}}>
+            <div className="w-9 h-9 bg-[var(--primary)] rounded-lg flex items-center justify-center font-bold text-white shadow-[0_0_15px_rgba(64,31,93,0.5)] group-hover:scale-105 transition-transform">
+              <span className="text-[var(--accent-peach)] text-xl">P</span>
+            </div>
+            <span className="text-xl font-bold tracking-tight hidden sm:block">
+              Paphra<span className="text-[var(--accent-teal)]">.</span>
+            </span>
+          </div>
+          
+          <div className="hidden md:flex items-center gap-4 border-l border-[var(--border)] pl-6">
+             <button 
+              onClick={() => setShowSidebar(!showSidebar)}
+              className={`p-2 rounded-md transition-colors ${showSidebar ? 'text-[var(--accent-teal)] bg-[var(--primary)]/20' : 'text-gray-400 hover:bg-white/5'}`}
+              title="Toggle Sidebar"
+            >
+              <PanelLeft size={20} />
+            </button>
+            <label htmlFor="fileUpload" className="flex items-center gap-2 text-gray-400 hover:text-white cursor-pointer transition-colors text-sm">
+              <Upload size={16} /> <span className="hidden lg:inline">Upload .tex</span>
+            </label>
           </div>
         </div>
+
         <div className="flex items-center gap-3">
-          <label htmlFor="fileUpload" className="flex items-center gap-2 bg-[#252525] hover:bg-[#333] border border-gray-700 px-3 py-1.5 rounded-sm text-sm font-medium text-gray-300 cursor-pointer transition-all">
-            <Upload size={14} /> Upload .tex
-          </label>
-          <button className="flex items-center gap-2 bg-[#47a141] hover:bg-[#3d8b38] px-3 py-1.5 rounded-sm text-sm font-medium transition-colors">
-            <Share2 size={16} /> Share
+          <button 
+            onClick={compile}
+            className={`flex items-center gap-2 ${isCompiling ? 'bg-[var(--primary-light)]' : 'bg-[var(--accent-teal)] hover:bg-[#6ab49c]'} px-4 py-1.5 rounded-lg text-sm font-bold text-[#1a0f2e] transition-all shadow-lg active:scale-95`}
+          >
+            {isCompiling ? 'Compiling...' : <><Play size={16} fill="currentColor" /> Compile</>}
           </button>
-          <div className="w-8 h-8 rounded-full bg-gray-700 overflow-hidden border border-gray-600">
-            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Brijesh" alt="User" />
+          
+          <div className="flex md:hidden bg-white/5 p-1 rounded-lg border border-white/10">
+            <button 
+              onClick={() => setMobileView('editor')}
+              className={`p-1.5 rounded-md transition-all ${mobileView === 'editor' ? 'bg-[var(--primary)] text-white shadow-md' : 'text-gray-500'}`}
+            >
+              <Code size={18} />
+            </button>
+            <button 
+              onClick={() => setMobileView('preview')}
+              className={`p-1.5 rounded-md transition-all ${mobileView === 'preview' ? 'bg-[var(--primary)] text-white shadow-md' : 'text-gray-500'}`}
+            >
+              <Eye size={18} />
+            </button>
           </div>
         </div>
       </header>
 
-      {/* Toolbar */}
-      <div className="h-10 border-b border-gray-800 flex items-center px-4 bg-[#1a1a1a] justify-between">
-        <div className="flex items-center gap-4 text-xs font-medium text-gray-400">
-          <span className="flex items-center gap-1 cursor-pointer hover:text-white"><Menu size={14} /> Menu</span>
-          <div className="w-px h-4 bg-gray-700 mx-2"></div>
-          <span className="cursor-pointer hover:text-white">File</span>
-          <span className="cursor-pointer hover:text-white">Edit</span>
-          <span className="cursor-pointer hover:text-white">View</span>
-          <span className="cursor-pointer hover:text-white">Format</span>
-        </div>
-        <div className="flex items-center gap-4">
-           <button 
-            onClick={compile}
-            className={`flex items-center gap-2 ${isCompiling ? 'bg-blue-600' : 'bg-[#47a141]'} px-4 py-1 rounded-sm text-xs font-bold uppercase transition-all shadow-sm`}
-          >
-            {isCompiling ? 'Compiling...' : <><Play size={14} fill="currentColor" /> Recompile</>}
-          </button>
-          <div className="flex items-center gap-3 text-gray-500">
-            <History size={16} className="cursor-pointer hover:text-white" />
-            <Settings size={16} className="cursor-pointer hover:text-white" />
-            <HelpCircle size={16} className="cursor-pointer hover:text-white" />
+      <main className="flex-1 flex overflow-hidden relative">
+        {showSidebar && (
+          <div className="absolute md:relative z-40 h-full shadow-2xl md:shadow-none flex">
+            <Sidebar 
+              sections={sections} 
+              onSectionClick={handleSectionClick} 
+              onClose={() => setShowSidebar(false)} 
+              width={sidebarWidth}
+            />
+            {/* Sidebar Resizer */}
+            {!isMobile && (
+              <div 
+                className="w-1 bg-transparent hover:bg-[var(--accent-teal)] cursor-col-resize z-50 transition-colors shrink-0 flex items-center justify-center group"
+                onMouseDown={() => setActiveResizer('sidebar')}
+              >
+                <div className="w-px h-full bg-[var(--border)] group-hover:bg-transparent" />
+              </div>
+            )}
           </div>
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <main className="flex-1 flex overflow-hidden">
-        <Sidebar sections={sections} onSectionClick={handleSectionClick} />
+        )}
+        
         <div className="flex-1 flex overflow-hidden">
-          <div style={{ width: `${editorWidth}%` }} className="h-full">
+          <div 
+            style={{ width: !isMobile ? `${editorWidth}%` : '100%' }} 
+            className={`h-full ${isMobile && mobileView !== 'editor' ? 'hidden' : 'block'}`}
+          >
             <Editor value={latex} onChange={setLatex} />
           </div>
           
-          {/* Draggable Resizer */}
-          <div 
-            className="w-1.5 bg-gray-800 hover:bg-[#47a141] cursor-col-resize z-10 transition-colors shrink-0"
-            onMouseDown={() => setIsDragging(true)}
-          />
+          {/* Editor/Preview Resizer */}
+          {!isMobile && (
+            <div 
+              className="w-1 bg-transparent hover:bg-[var(--accent-teal)] cursor-col-resize z-10 transition-colors shrink-0 flex items-center justify-center group"
+              onMouseDown={() => setActiveResizer('editor')}
+            >
+              <div className="w-px h-full bg-[var(--border)] group-hover:bg-transparent" />
+              <div className="absolute w-1 h-8 bg-white/20 rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
+            </div>
+          )}
 
-          <div style={{ width: `${100 - editorWidth}%` }} className="h-full">
+          <div 
+            style={{ width: !isMobile ? `${100 - editorWidth}%` : '100%' }} 
+            className={`h-full ${isMobile && mobileView !== 'preview' ? 'hidden' : 'block'}`}
+          >
             <Preview html={html} />
           </div>
         </div>
       </main>
 
-      {/* Bottom Status Bar */}
-      <footer className="h-6 bg-[#007acc] flex items-center px-4 justify-between text-[10px] font-medium uppercase tracking-wider">
-        <div className="flex items-center gap-4">
-          <span>LaTeX MODE</span>
-          <span>UTF-8</span>
-          <span>Ln 1, Col 1</span>
-        </div>
-        <div>
-          {isCompiling ? 'Updating preview...' : 'Document is up to date'}
-        </div>
-      </footer>
     </div>
   );
 }

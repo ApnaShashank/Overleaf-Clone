@@ -1,58 +1,65 @@
 'use client';
 
 import React from 'react';
-import { FileText, Folder, List, Settings, Search, ChevronDown, Plus, Upload } from 'lucide-react';
+import { FileText, List, Search, ChevronDown, Plus, Upload, X } from 'lucide-react';
 
-export default function Sidebar({ sections = [], onSectionClick }) {
+export default function Sidebar({ sections = [], onSectionClick, onClose, width = 240 }) {
   return (
-    <div className="w-64 h-full bg-[#1a1a1a] border-r border-gray-800 flex flex-col select-none shrink-0">
-      {/* ... search and actions ... */}
-      <div className="p-3 space-y-3">
-        <div className="flex items-center gap-2 bg-[#252525] px-2 py-1.5 rounded border border-gray-700">
+    <div 
+      className="h-full bg-[var(--sidebar)] border-r border-[var(--border)] flex flex-col select-none shrink-0 transition-all"
+      style={{ width: `${width}px` }}
+    >
+      {/* Mobile Header */}
+      <div className="md:hidden flex items-center justify-between p-4 border-b border-[var(--border)]">
+        <span className="font-bold text-[var(--accent-peach)]">Outline</span>
+        <button onClick={onClose} className="p-1 hover:bg-white/10 rounded">
+          <X size={20} />
+        </button>
+      </div>
+
+      <div className="p-4 space-y-4">
+        <div className="flex items-center gap-2 bg-white/5 px-3 py-2 rounded-lg border border-white/5 focus-within:border-[var(--accent-teal)] transition-all">
           <Search size={14} className="text-gray-500" />
           <input 
             type="text" 
-            placeholder="Search files..." 
-            className="bg-transparent text-xs outline-none w-full text-gray-300"
+            placeholder="Search..." 
+            className="bg-transparent text-xs outline-none w-full text-gray-300 placeholder:text-gray-600"
           />
         </div>
-        <div className="flex items-center gap-1 justify-between">
-          <button className="flex-1 flex items-center justify-center gap-1.5 bg-[#252525] hover:bg-[#333] py-1 rounded text-[10px] uppercase font-bold text-gray-400 border border-gray-700">
-            <Plus size={12} /> New File
+        
+        <div className="flex gap-2">
+           <button className="flex-1 flex items-center justify-center gap-2 bg-[var(--primary)] hover:bg-[var(--primary-light)] py-2 rounded-lg text-[10px] font-bold text-white transition-all">
+            <Plus size={14} /> NEW
           </button>
-          <label htmlFor="fileUpload" className="flex-1 flex items-center justify-center gap-1.5 bg-[#252525] hover:bg-[#333] py-1 rounded text-[10px] uppercase font-bold text-gray-400 border border-gray-700 cursor-pointer">
-            <Upload size={12} /> Upload
+          <label htmlFor="fileUpload" className="flex-1 flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 py-2 rounded-lg text-[10px] font-bold text-gray-400 border border-white/5 cursor-pointer transition-all">
+            <Upload size={14} /> IMPORT
           </label>
         </div>
       </div>
 
-      {/* File Tree */}
-      <div className="flex-1 overflow-auto py-2">
-        <div className="px-4 py-1 flex items-center gap-2 text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">
-          <ChevronDown size={12} /> File Tree
+      {/* File Tree - Simplified */}
+      <div className="flex-1 overflow-auto px-2">
+        <div className="px-3 py-2 flex items-center gap-2 text-[10px] font-bold text-gray-500 uppercase tracking-widest">
+          <ChevronDown size={12} /> Project Files
         </div>
-        <div className="space-y-0.5 px-2">
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-[#2c2c2c] rounded text-sm text-white cursor-pointer">
-            <FileText size={16} className="text-green-500" />
-            main.tex
-          </div>
-          <div className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#252525] rounded text-sm text-gray-400 cursor-pointer">
-            <FileText size={16} className="text-blue-500" />
-            references.bib
+        <div className="space-y-1">
+          <div className="flex items-center gap-3 px-4 py-2 bg-[var(--primary)]/20 border-l-2 border-[var(--accent-teal)] text-sm text-white cursor-pointer group">
+            <FileText size={16} className="text-[var(--accent-teal)]" />
+            <span className="font-medium">main.tex</span>
           </div>
         </div>
 
         {/* Outline */}
         <div className="mt-8">
-          <div className="px-4 py-1 flex items-center gap-2 text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">
+          <div className="px-3 py-2 flex items-center gap-2 text-[10px] font-bold text-gray-500 uppercase tracking-widest">
             <List size={12} /> Outline
           </div>
-          <div className="space-y-1 px-4 text-xs text-gray-400">
+          <div className="space-y-1 px-1">
             {sections.length > 0 ? (
               sections.map((section, idx) => (
                 <div 
                   key={idx} 
-                  className="hover:text-white cursor-pointer py-1 truncate transition-colors" 
+                  className="px-4 py-1.5 hover:bg-white/5 hover:text-[var(--accent-teal)] text-gray-400 cursor-pointer text-xs truncate transition-all rounded-md" 
                   title={section}
                   onClick={() => onSectionClick && onSectionClick(section)}
                 >
@@ -60,17 +67,12 @@ export default function Sidebar({ sections = [], onSectionClick }) {
                 </div>
               ))
             ) : (
-              <div className="italic text-gray-600 py-1">No sections found</div>
+              <div className="px-4 py-2 italic text-gray-600 text-[11px]">No sections found</div>
             )}
           </div>
         </div>
       </div>
 
-      {/* Bottom Settings */}
-      <div className="p-3 border-t border-gray-800 flex items-center justify-between text-gray-500">
-        <Settings size={18} className="cursor-pointer hover:text-white" />
-        <span className="text-[10px] font-mono">LINT: OK</span>
-      </div>
     </div>
   );
 }

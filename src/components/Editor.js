@@ -8,18 +8,23 @@ import { vscodeDark } from '@uiw/codemirror-theme-vscode';
 
 export default function Editor({ value, onChange }) {
   return (
-    <div className="h-full border-r border-gray-800 bg-[#1e1e1e] overflow-hidden flex flex-col">
-      <div className="h-10 bg-[#252525] border-b border-gray-800 flex items-center px-4">
-        <span className="text-gray-400 text-xs font-mono">main.tex</span>
+    <div className="h-full border-r border-[var(--border)] bg-[var(--background)] overflow-hidden flex flex-col">
+      <div className="h-10 bg-[var(--header)] border-b border-[var(--border)] flex items-center px-4 justify-between">
+        <span className="text-gray-400 text-[10px] font-bold uppercase tracking-widest">Editor — main.tex</span>
+        <div className="flex gap-1.5">
+          <div className="w-2 h-2 rounded-full bg-white/10"></div>
+          <div className="w-2 h-2 rounded-full bg-white/10"></div>
+          <div className="w-2 h-2 rounded-full bg-white/10"></div>
+        </div>
       </div>
-      <div className="flex-1 overflow-auto">
+      <div className="flex-1 overflow-hidden h-full">
         <CodeMirror
           value={value}
           height="100%"
           theme={vscodeDark}
           extensions={[StreamLanguage.define(stex)]}
           onChange={(val) => onChange(val)}
-          className="text-sm font-mono"
+          className="text-sm font-mono selection:bg-[var(--primary)]/50 h-full"
         />
       </div>
     </div>
