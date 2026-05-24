@@ -11,8 +11,8 @@ export default function Sidebar({ sections = [], onSectionClick, onClose, width 
     >
       {/* Mobile Header */}
       <div className="md:hidden flex items-center justify-between p-4 border-b border-[var(--border)]">
-        <span className="font-bold text-[var(--accent-peach)]">Outline</span>
-        <button onClick={onClose} className="p-1 hover:bg-white/10 rounded">
+        <span className="font-bold text-zinc-100">Outline</span>
+        <button onClick={onClose} className="p-1 hover:bg-white/10 rounded transition-colors text-zinc-400 hover:text-white">
           <X size={20} />
         </button>
       </div>
@@ -28,10 +28,10 @@ export default function Sidebar({ sections = [], onSectionClick, onClose, width 
         </div>
         
         <div className="flex gap-2">
-           <button className="flex-1 flex items-center justify-center gap-2 bg-[var(--primary)] hover:bg-[var(--primary-light)] py-2 rounded-lg text-[10px] font-bold text-white transition-all">
+           <button className="flex-1 flex items-center justify-center gap-2 bg-[var(--primary)] hover:bg-[var(--primary-light)] hover:-translate-y-0.5 py-2 rounded-lg text-[10px] font-bold text-zinc-950 transition-all duration-300 shadow-md hover:shadow-[0_0_15px_rgba(16,185,129,0.4)]">
             <Plus size={14} /> NEW
           </button>
-          <label htmlFor="fileUpload" className="flex-1 flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 py-2 rounded-lg text-[10px] font-bold text-gray-400 border border-white/5 cursor-pointer transition-all">
+          <label htmlFor="fileUpload" className="flex-1 flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 hover:-translate-y-0.5 py-2 rounded-lg text-[10px] font-bold text-zinc-300 border border-white/5 cursor-pointer transition-all duration-300">
             <Upload size={14} /> IMPORT
           </label>
         </div>
@@ -43,8 +43,8 @@ export default function Sidebar({ sections = [], onSectionClick, onClose, width 
           <ChevronDown size={12} /> Project Files
         </div>
         <div className="space-y-1">
-          <div className="flex items-center gap-3 px-4 py-2 bg-[var(--primary)]/20 border-l-2 border-[var(--accent-teal)] text-sm text-white cursor-pointer group">
-            <FileText size={16} className="text-[var(--accent-teal)]" />
+          <div className="flex items-center gap-3 px-4 py-2 bg-white/5 border-l-2 border-[var(--primary)] text-sm text-zinc-200 cursor-pointer group hover:bg-white/10 transition-colors">
+            <FileText size={16} className="text-[var(--primary)] group-hover:scale-110 transition-transform" />
             <span className="font-medium">main.tex</span>
           </div>
         </div>
@@ -59,7 +59,8 @@ export default function Sidebar({ sections = [], onSectionClick, onClose, width 
               sections.map((section, idx) => (
                 <div 
                   key={idx} 
-                  className="px-4 py-1.5 hover:bg-white/5 hover:text-[var(--accent-teal)] text-gray-400 cursor-pointer text-xs truncate transition-all rounded-md" 
+                  className="px-4 py-1.5 hover:bg-white/5 hover:text-[var(--primary)] text-zinc-400 cursor-pointer text-xs truncate transition-colors rounded-md animate-slide-in" 
+                  style={{ animationDelay: `${idx * 0.05}s`, opacity: 0 }}
                   title={section}
                   onClick={() => onSectionClick && onSectionClick(section)}
                 >

@@ -9,8 +9,8 @@ import { vscodeDark } from '@uiw/codemirror-theme-vscode';
 export default function Editor({ value, onChange }) {
   return (
     <div className="h-full border-r border-[var(--border)] bg-[var(--background)] overflow-hidden flex flex-col">
-      <div className="h-10 bg-[var(--header)] border-b border-[var(--border)] flex items-center px-4 justify-between">
-        <span className="text-gray-400 text-[10px] font-bold uppercase tracking-widest">Editor — main.tex</span>
+      <div className="h-10 glass-panel border-b border-[var(--border)] flex items-center px-4 justify-between z-10 relative">
+        <span className="text-zinc-400 text-[10px] font-bold uppercase tracking-widest flex items-center gap-2"><div className="w-1.5 h-1.5 rounded-full bg-[var(--primary)] animate-pulse"></div> Editor — main.tex</span>
         <div className="flex gap-1.5">
           <div className="w-2 h-2 rounded-full bg-white/10"></div>
           <div className="w-2 h-2 rounded-full bg-white/10"></div>

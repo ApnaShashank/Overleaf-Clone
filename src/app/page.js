@@ -10,15 +10,15 @@ import { Play, Upload, Code, Eye, PanelLeft, Download } from 'lucide-react';
 const initialLatex = `\\documentclass{article}
 \\begin{document}
 
-% Welcome to Paphra - Your Modern LaTeX Editor
+% Welcome to LaTeX Editor
 \\section{Introduction}
-Paphra provides a clean and responsive environment for your LaTeX documents.
+Write, compile, and preview your LaTeX documents in real-time.
 
 \\section{Features}
 \\begin{itemize}
     \\item High-fidelity PDF export
     \\item Real-time preview
-    \\item Mobile-friendly design
+    \\item Responsive mobile design
 \\end{itemize}
 
 \\end{document}`;
@@ -48,19 +48,19 @@ export default function Home() {
 
   // Load from localStorage on mount
   useEffect(() => {
-    const saved = localStorage.getItem('paphra_latex');
+    const saved = localStorage.getItem('latex_editor_content');
     if (saved) setLatex(saved);
-    const savedSidebar = localStorage.getItem('paphra_sidebar_width');
+    const savedSidebar = localStorage.getItem('latex_editor_sidebar');
     if (savedSidebar) setSidebarWidth(parseInt(savedSidebar));
   }, []);
 
   // Auto-save to localStorage
   useEffect(() => {
-    localStorage.setItem('paphra_latex', latex);
+    localStorage.setItem('latex_editor_content', latex);
   }, [latex]);
 
   useEffect(() => {
-    localStorage.setItem('paphra_sidebar_width', sidebarWidth);
+    localStorage.setItem('latex_editor_sidebar', sidebarWidth);
   }, [sidebarWidth]);
 
   const compile = () => {
@@ -144,14 +144,14 @@ export default function Home() {
     >
       <input type="file" id="fileUpload" accept=".tex" className="hidden" onChange={handleFileUpload} />
       
-      <header className="h-14 border-b border-[var(--border)] flex items-center justify-between px-4 bg-[var(--header)] z-30 shadow-lg">
+      <header className="h-14 border-b border-[var(--border)] flex items-center justify-between px-4 glass-panel z-30 shadow-lg">
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2 group cursor-pointer" onClick={() => {}}>
-            <div className="w-9 h-9 bg-[var(--primary)] rounded-lg flex items-center justify-center font-bold text-white shadow-[0_0_15px_rgba(64,31,93,0.5)] group-hover:scale-105 transition-transform">
-              <span className="text-[var(--accent-peach)] text-xl">P</span>
+            <div className="w-9 h-9 bg-[var(--primary)] rounded-lg flex items-center justify-center font-bold text-zinc-950 shadow-[0_0_15px_rgba(16,185,129,0.3)] group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
+              <span className="text-xl">L</span>
             </div>
-            <span className="text-xl font-bold tracking-tight hidden sm:block">
-              Paphra<span className="text-[var(--accent-teal)]">.</span>
+            <span className="text-xl font-bold tracking-tight hidden sm:block text-zinc-50 transition-colors">
+              LaTeX<span className="text-[var(--primary)] font-medium">Editor</span>
             </span>
           </div>
           
@@ -172,7 +172,7 @@ export default function Home() {
         <div className="flex items-center gap-3">
           <button 
             onClick={compile}
-            className={`flex items-center gap-2 ${isCompiling ? 'bg-[var(--primary-light)]' : 'bg-[var(--accent-teal)] hover:bg-[#6ab49c]'} px-4 py-1.5 rounded-lg text-sm font-bold text-[#1a0f2e] transition-all shadow-lg active:scale-95`}
+            className={`flex items-center gap-2 ${isCompiling ? 'bg-[var(--primary-light)] scale-95 opacity-80' : 'bg-[var(--primary)] hover:bg-[var(--primary-light)] btn-glow hover:-translate-y-0.5'} px-5 py-1.5 rounded-lg text-sm font-bold text-zinc-950 transition-all duration-300 shadow-[0_4px_14px_0_rgba(16,185,129,0.39)] hover:shadow-[0_6px_20px_rgba(16,185,129,0.23)] active:scale-95`}
           >
             {isCompiling ? 'Compiling...' : <><Play size={16} fill="currentColor" /> Compile</>}
           </button>

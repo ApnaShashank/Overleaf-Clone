@@ -48,9 +48,28 @@ export default function Preview({ html }) {
     const imgData = canvas.toDataURL('image/png', 1.0);
     const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
     const pdfWidth = pdf.internal.pageSize.getWidth();
-    const pdfHeight = pdf.internal.pageSize.getHeight();
-    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'SLOW');
-    pdf.save('paphra_document.pdf');
+    // Calculate aspect ratio height to prevent squishing
+    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+    
+    // Check if it fits on one page, if not, handle single long page or pagination
+    // For simplicity and perfect rendering, we will just add it. Since it might exceed standard letter length,
+    // we set it to actual scaled height if the user wants "perfect download". Wait, jsPDF letter size is fixed.
+    // If it's longer than a page, let's paginate it:
+    let heightLeft = pdfHeight;
+    let position = 0;
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    
+    pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight, undefined, 'FAST');
+    heightLeft -= pageHeight;
+    
+    while (heightLeft >= 0) {
+      position = heightLeft - pdfHeight;
+      pdf.addPage();
+      pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight, undefined, 'FAST');
+      heightLeft -= pageHeight;
+    }
+    
+    pdf.save('latex_document.pdf');
   };
 
   const handleWheel = (e) => {
@@ -66,11 +85,11 @@ export default function Preview({ html }) {
 
   return (
     <div className="h-full bg-[var(--background)] flex flex-col relative overflow-hidden">
-      {/* Paphra Preview Toolbar */}
-      <div className="h-10 bg-[var(--header)] border-b border-[var(--border)] flex items-center justify-between px-4 z-10 shadow-md">
+      {/* Preview Toolbar */}
+      <div className="h-10 glass-panel border-b border-[var(--border)] flex items-center justify-between px-4 z-10 shadow-md relative">
         <div className="flex items-center gap-4">
-          <span className="text-gray-400 text-[10px] font-bold uppercase tracking-widest">Output — PDF View</span>
-          <div className="flex items-center bg-white/5 rounded-full px-3 py-1 gap-3">
+          <span className="text-zinc-400 text-[10px] font-bold uppercase tracking-widest flex items-center gap-2"><div className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></div> Output — PDF View</span>
+          <div className="flex items-center bg-white/5 rounded-full px-3 py-1 gap-3 border border-white/5">
             <ZoomOut size={14} className="cursor-pointer text-gray-500 hover:text-[var(--accent-teal)] transition-colors" onClick={() => setZoom(Math.max(50, zoom - 10))} />
             <span className="text-[10px] font-bold text-gray-400 w-10 text-center">{zoom}%</span>
             <ZoomIn size={14} className="cursor-pointer text-gray-500 hover:text-[var(--accent-teal)] transition-colors" onClick={() => setZoom(Math.min(200, zoom + 10))} />
@@ -80,9 +99,9 @@ export default function Preview({ html }) {
         <div className="flex items-center gap-4">
           <button 
             onClick={handleDownload} 
-            className="flex items-center gap-2 bg-[var(--accent-peach)] hover:bg-[#d6654b] text-white px-3 py-1 rounded-full text-[10px] font-bold transition-all shadow-md active:scale-95"
+            className="flex items-center gap-2 bg-[var(--primary)] hover:bg-[var(--primary-light)] text-zinc-950 px-4 py-1 rounded-full text-[10px] font-bold transition-all duration-300 shadow-md hover:shadow-[0_0_15px_rgba(16,185,129,0.4)] active:scale-95 hover:-translate-y-0.5"
           >
-            <Download size={14} /> EXPORT
+            <Download size={14} /> EXPORT PDF
           </button>
           <div className="h-4 w-px bg-[var(--border)]"></div>
           <button onClick={() => window.print()} className="text-gray-500 hover:text-white transition-colors">
