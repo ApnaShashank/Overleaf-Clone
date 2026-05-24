@@ -13,18 +13,15 @@ export default function Preview({ html }) {
     if (!previewRef.current) return;
     await document.fonts.ready;
     const widthPx = 816;
-    const heightPx = 1056;
     
     const canvas = await html2canvas(previewRef.current, {
       scale: 3, 
       useCORS: true,
-      allowTaint: true,
+      allowTaint: false,
       backgroundColor: '#ffffff',
       logging: false,
       width: widthPx,
-      height: heightPx,
       windowWidth: widthPx,
-      windowHeight: heightPx,
       onclone: (clonedDoc) => {
         const preview = clonedDoc.getElementById('resume-preview-root');
         if (preview) {
@@ -33,7 +30,16 @@ export default function Preview({ html }) {
           preview.style.margin = '0';
           preview.style.position = 'static';
           preview.style.width = `${widthPx}px`;
-          preview.style.height = `${heightPx}px`;
+          preview.style.height = 'auto'; // Capture full length of the content
+          
+          // Reset the container constraints in the cloned DOM to prevent horizontal wrapping
+          const parent = preview.parentElement;
+          if (parent) {
+            parent.style.width = `${widthPx}px`;
+            parent.style.height = 'auto';
+            parent.style.minHeight = '0';
+            parent.style.transform = 'none';
+          }
         }
         const styleTags = Array.from(clonedDoc.getElementsByTagName('style'));
         styleTags.forEach(tag => {
@@ -51,10 +57,6 @@ export default function Preview({ html }) {
     // Calculate aspect ratio height to prevent squishing
     const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
     
-    // Check if it fits on one page, if not, handle single long page or pagination
-    // For simplicity and perfect rendering, we will just add it. Since it might exceed standard letter length,
-    // we set it to actual scaled height if the user wants "perfect download". Wait, jsPDF letter size is fixed.
-    // If it's longer than a page, let's paginate it:
     let heightLeft = pdfHeight;
     let position = 0;
     const pageHeight = pdf.internal.pageSize.getHeight();
@@ -144,7 +146,7 @@ export default function Preview({ html }) {
               boxShadow: zoom > 0 ? '0 10px 40px rgba(0,0,0,0.4)' : 'none',
               height: 'fit-content',
               padding: '24px 34px 28px 34px',
-              fontFamily: '"Latin Modern Roman", "Computer Modern", serif',
+              fontFamily: '"Latin Modern Roman", "Computer Modern", "Times New Roman", Times, Georgia, serif',
               fontSize: '11pt',
               lineHeight: '1.15',
               overflow: 'visible',
@@ -155,7 +157,8 @@ export default function Preview({ html }) {
             <style jsx global>{`
               .latex-preview-content { width: 100%; }
               .latex-preview-content h1 { font-size: 22pt; font-weight: 700; text-align: center; text-transform: uppercase; font-variant: small-caps; margin: 0; line-height: 1; margin-top: 18px; }
-              .latex-preview-content h2 { font-size: 13.5pt; font-weight: 700; border-bottom: 1px solid #000; margin-top: 10px; margin-bottom: 5px; padding-bottom: 3px; text-transform: uppercase; letter-spacing: 0.3px; width: 100%; display: block; }
+              .latex-preview-content h2 { font-size: 13.5pt; font-weight: 700; margin-top: 14px; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.3px; width: 100%; display: block; }
+              .latex-preview-content hr { border: none; border-top: 1px solid #000; margin-top: 2px; margin-bottom: 6px; }
               .latex-preview-content h3 { font-size: 11pt; font-weight: 700; margin-top: 4px; margin-bottom: 2px; }
               .latex-preview-content p { font-size: 9.5pt; line-height: 1.08; margin-top: 5px; margin-bottom: 0; text-align: justify; }
               .latex-preview-content a { color: #000; text-decoration: none; }

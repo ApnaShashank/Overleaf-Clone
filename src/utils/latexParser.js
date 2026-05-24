@@ -76,18 +76,32 @@ export function parseLatex(latex) {
   html = html.replace(/\\begin\{center\}([\s\S]*?)\\end\{center\}/g, '<div style="text-align: center; margin-bottom: 6px;">$1</div>');
   
   // Custom Resume Macros
-  html = html.replace(/\\resumeItemListStart/g, '<div style="margin-top: 3px; display: flex; flex-direction: column; gap: 2px;">');
+  html = html.replace(/\\resumeItemListStart/g, '<div style="margin-top: 3px;">');
   html = html.replace(/\\resumeItemListEnd/g, '</div>');
-  html = html.replace(/\\resumeSubHeadingListStart/g, '<div style="display: flex; flex-direction: column; gap: 6px;">');
+  html = html.replace(/\\resumeSubHeadingListStart/g, '<div style="margin-top: 6px;">');
   html = html.replace(/\\resumeSubHeadingListEnd/g, '</div>');
-  html = html.replace(/\\resumeItem\{([^}]*)\}/g, '<div style="display: flex; gap: 10px; align-items: flex-start; margin-left: 14px;"><span style="margin-top: 5px; width: 5px; height: 5px; background: #000; border-radius: 50%; flex-shrink: 0;"></span><span style="flex: 1; font-size: 9pt; line-height: 1.05;">$1</span></div>');
+  html = html.replace(/\\resumeItem\{([^}]*)\}/g, '<div style="position: relative; padding-left: 15px; margin-left: 14px; font-size: 9pt; line-height: 1.1; margin-top: 2px; margin-bottom: 2px;"><span style="position: absolute; left: 2px; top: 6px; width: 4px; height: 4px; background: #000; border-radius: 50%;"></span><div style="display: block; width: 100%;">$1</div></div>');
   
   html = html.replace(/\\resumeSubheading\s*\{([^}]*)\}\s*\{([^}]*)\}\s*\{([^}]*)\}\s*\{([^}]*)\}/g, 
-    '<div style="display: flex; flex-direction: column; margin-top: 4px;"><div style="display: flex; justify-content: space-between; align-items: baseline;"><strong style="font-size: 11pt;">$1</strong><strong style="font-size: 9pt;">$2</strong></div><div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 2px;"><em style="font-size: 10.5pt;">$3</em><span style="font-size: 9pt;">$4</span></div></div>'
+    '<table style="width: 100%; border-collapse: collapse; margin-top: 4px;">' +
+    '<tr>' +
+      '<td style="text-align: left; font-weight: bold; font-size: 11pt; padding: 0;">$1</td>' +
+      '<td style="text-align: right; font-weight: bold; font-size: 9pt; padding: 0; white-space: nowrap;">$2</td>' +
+    '</tr>' +
+    '<tr>' +
+      '<td style="text-align: left; font-style: italic; font-size: 10.5pt; padding: 0;">$3</td>' +
+      '<td style="text-align: right; font-size: 9pt; padding: 0; white-space: nowrap;">$4</td>' +
+    '</tr>' +
+    '</table>'
   );
   
   html = html.replace(/\\resumeProjectHeading\s*\{([^}]*)\}\s*\{([^}]*)\}/g, 
-    '<div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px;"><span style="font-size: 12pt;">$1</span><span style="font-size: 10pt; font-weight: 600;">$2</span></div>'
+    '<table style="width: 100%; border-collapse: collapse; margin-top: 8px;">' +
+    '<tr>' +
+      '<td style="text-align: left; font-size: 12pt; padding: 0;">$1</td>' +
+      '<td style="text-align: right; font-size: 10pt; font-weight: 600; padding: 0; white-space: nowrap;">$2</td>' +
+    '</tr>' +
+    '</table>'
   );
 
   // Standard Itemize/Enumerate
@@ -95,12 +109,12 @@ export function parseLatex(latex) {
     const noBullet = opts && opts.includes('label={}');
     const items = content.split('\\item').filter(i => i.trim());
     
-    return `<div style="display: flex; flex-direction: column; gap: 3px; margin-top: 5px;">${items.map(item => `
-      <div style="display: flex; align-items: baseline; font-size: 9.5pt;">
-        ${noBullet ? '' : '<span style="margin-top: 5px; width: 5px; height: 5px; background: #000; border-radius: 50%; flex-shrink: 0; margin-right: 10px;"></span>'}
-        <span style="flex: 1;">${item.trim()}</span>
+    return `<div style="margin-top: 5px;">${items.map(item => `
+      <div style="position: relative; padding-left: 15px; font-size: 9.5pt; line-height: 1.2; margin-top: 4px; margin-bottom: 4px;">
+        ${noBullet ? '' : '<span style="position: absolute; left: 2px; top: 6px; width: 4px; height: 4px; background: #000; border-radius: 50%;"></span>'}
+        <div style="display: block; width: 100%;">${item.trim()}</div>
       </div>
-    `).join('')}</div>`;;
+    `).join('')}</div>`;
   };
   
   html = html.replace(/\\begin\{itemize\}(?:\[([^\]]*)\])?([\s\S]*?)\\end\{itemize\}/g, listProcessor);
@@ -115,8 +129,7 @@ export function parseLatex(latex) {
 
   html = html.replace(/\\section\*?\{([^}]*)\}/g, (match, p1) => {
     const id = p1.replace(/\s+/g, '-').toLowerCase();
-    // Using inline style for border to prevent html2canvas crash
-    return `<h2 id="${id}" style="font-size: 13.5pt; font-weight: 700; margin-top: 10px; margin-bottom: 5px; padding-bottom: 3px; text-transform: uppercase; letter-spacing: 0.3px; border-bottom: 1px solid #000; width: 100%; display: block;">${p1}</h2>`;
+    return `<h2 id="${id}" style="font-size: 13.5pt; font-weight: 700; margin-top: 14px; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.3px; width: 100%; display: block;">${p1}</h2><hr style="border: none; border-top: 1px solid #000; height: 1px; margin-top: 2px; margin-bottom: 6px; width: 100%;" />`;
   });
 
   html = html.replace(/\\subsection\*?\{([^}]*)\}/g, (match, p1) => {

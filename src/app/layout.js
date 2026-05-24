@@ -12,7 +12,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Paphra - Modern LaTeX Editor",
+  title: "CodeToPaper - Modern LaTeX Editor",
   description: "A professional-grade LaTeX editor for high-fidelity PDF documents.",
 };
 

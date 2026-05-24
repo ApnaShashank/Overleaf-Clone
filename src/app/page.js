@@ -10,7 +10,7 @@ import { Play, Upload, Code, Eye, PanelLeft, Download } from 'lucide-react';
 const initialLatex = `\\documentclass{article}
 \\begin{document}
 
-% Welcome to LaTeX Editor
+% Welcome to CodeToPaper
 \\section{Introduction}
 Write, compile, and preview your LaTeX documents in real-time.
 
@@ -148,10 +148,10 @@ export default function Home() {
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2 group cursor-pointer" onClick={() => {}}>
             <div className="w-9 h-9 bg-[var(--primary)] rounded-lg flex items-center justify-center font-bold text-zinc-950 shadow-[0_0_15px_rgba(16,185,129,0.3)] group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
-              <span className="text-xl">L</span>
+              <span className="text-xl">C</span>
             </div>
             <span className="text-xl font-bold tracking-tight hidden sm:block text-zinc-50 transition-colors">
-              LaTeX<span className="text-[var(--primary)] font-medium">Editor</span>
+              CodeTo<span className="text-[var(--primary)] font-medium">Paper</span>
             </span>
           </div>
           
