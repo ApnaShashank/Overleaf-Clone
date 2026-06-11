@@ -64,7 +64,8 @@ export default function Preview({ html }) {
     pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight, undefined, 'FAST');
     heightLeft -= pageHeight;
     
-    while (heightLeft >= 0) {
+    // Fix: changed >= 0 to > 1 to avoid extra blank page split due to float precision
+    while (heightLeft > 1) {
       position = heightLeft - pdfHeight;
       pdf.addPage();
       pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight, undefined, 'FAST');
@@ -101,7 +102,7 @@ export default function Preview({ html }) {
         <div className="flex items-center gap-4">
           <button 
             onClick={handleDownload} 
-            className="flex items-center gap-2 bg-[var(--primary)] hover:bg-[var(--primary-light)] text-zinc-950 px-4 py-1 rounded-full text-[10px] font-bold transition-all duration-300 shadow-md hover:shadow-[0_0_15px_rgba(16,185,129,0.4)] active:scale-95 hover:-translate-y-0.5"
+            className="flex items-center gap-2 bg-[var(--primary)] hover:bg-[var(--primary-light)] text-zinc-950 px-4 py-1 rounded-full text-[10px] font-bold transition-all duration-300 shadow-md hover:shadow-[0_0_15px_rgba(248,202,165,0.4)] active:scale-95 hover:-translate-y-0.5"
           >
             <Download size={14} /> EXPORT PDF
           </button>
@@ -145,10 +146,10 @@ export default function Preview({ html }) {
               color: '#000000',
               boxShadow: zoom > 0 ? '0 10px 40px rgba(0,0,0,0.4)' : 'none',
               height: 'fit-content',
-              padding: '24px 34px 28px 34px',
-              fontFamily: '"Latin Modern Roman", "Computer Modern", "Times New Roman", Times, Georgia, serif',
-              fontSize: '11pt',
-              lineHeight: '1.15',
+              padding: '0.3in 0.4in', // Matched tight LaTeX margins (0.3in top/bottom, 0.4in sides)
+              fontFamily: '"IBM Plex Sans", "Inter", -apple-system, sans-serif',
+              fontSize: '10pt', // Base size 10pt (matches Overleaf body font)
+              lineHeight: '1.35',
               overflow: 'visible',
               boxSizing: 'border-box',
               transform: `scale(${zoom / 100})`,
@@ -156,13 +157,90 @@ export default function Preview({ html }) {
           >
             <style jsx global>{`
               .latex-preview-content { width: 100%; }
-              .latex-preview-content h1 { font-size: 22pt; font-weight: 700; text-align: center; text-transform: uppercase; font-variant: small-caps; margin: 0; line-height: 1; margin-top: 18px; }
-              .latex-preview-content h2 { font-size: 13.5pt; font-weight: 700; margin-top: 14px; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.3px; width: 100%; display: block; }
-              .latex-preview-content hr { border: none; border-top: 1px solid #000; margin-top: 2px; margin-bottom: 6px; }
-              .latex-preview-content h3 { font-size: 11pt; font-weight: 700; margin-top: 4px; margin-bottom: 2px; }
-              .latex-preview-content p { font-size: 9.5pt; line-height: 1.08; margin-top: 5px; margin-bottom: 0; text-align: justify; }
+              .latex-preview-content h1 { 
+                font-size: 24pt; 
+                font-weight: 700; 
+                text-align: center; 
+                text-transform: uppercase; 
+                font-variant: small-caps; 
+                margin: 0; 
+                line-height: 1.2; 
+                margin-top: 5px; 
+                margin-bottom: 4px;
+                font-family: KaTeX_Main, "Latin Modern Roman", "Computer Modern", Georgia, serif !important;
+              }
+              /* Apply serif font to small-caps sections (like name headings) */
+              .latex-preview-content span[style*="font-variant: small-caps"] {
+                font-family: KaTeX_Main, "Latin Modern Roman", "Computer Modern", Georgia, serif !important;
+              }
+              .latex-preview-content h2 { 
+                font-size: 11pt; /* Overleaf 11.95pt matches base 11pt, which is scaled relative to 10pt */
+                font-weight: 700; 
+                margin-top: 14px; 
+                margin-bottom: 0px; 
+                text-transform: uppercase; 
+                letter-spacing: 0.5px; 
+                width: 100%; 
+                display: block; 
+              }
+              .latex-preview-content hr { 
+                display: block !important; 
+                border: none; 
+                border-top: 1.5px solid #000; 
+                margin-top: 3px; 
+                margin-bottom: 6px; 
+              }
+              .latex-preview-content h3 { font-size: 11pt; font-weight: 700; margin-top: 6px; margin-bottom: 2px; }
+              .latex-preview-content p { font-size: 10pt; line-height: 1.35; margin-top: 0; margin-bottom: 6px; text-align: left; }
               .latex-preview-content a { color: #000; text-decoration: none; }
               .latex-preview-content ul { list-style: none; padding: 0; margin: 0; }
+              .latex-preview-content ul.latex-list {
+                list-style: none;
+                padding-left: 0;
+                margin-top: 4px;
+                margin-bottom: 4px;
+              }
+              .latex-preview-content li.latex-list-item {
+                display: flex;
+                align-items: flex-start;
+                margin-bottom: 2px;
+              }
+              .latex-preview-content span.latex-list-bullet {
+                flex-shrink: 0;
+                font-size: 10pt;
+                line-height: 1.35;
+                margin-right: 8px;
+                display: inline-block;
+              }
+              .latex-preview-content div.latex-list-content {
+                font-size: 10pt;
+                line-height: 1.35;
+                text-align: left;
+              }
+              .latex-preview-content pre { 
+                background-color: #f6f8fa; 
+                border-radius: 6px; 
+                padding: 12px; 
+                overflow-x: auto; 
+                margin-top: 10px; 
+                margin-bottom: 10px;
+                font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace;
+                font-size: 8.5pt;
+                line-height: 1.45;
+                border: 1px solid #e1e4e8;
+              }
+              .latex-preview-content code {
+                font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace;
+                background-color: rgba(175, 184, 193, 0.2);
+                border-radius: 3px;
+                padding: 0.2em 0.4em;
+                font-size: 85%;
+              }
+              .latex-preview-content pre code {
+                background-color: transparent;
+                padding: 0;
+                font-size: 100%;
+              }
             `}</style>
             <div className="latex-preview-content" dangerouslySetInnerHTML={{ __html: html }} />
           </div>

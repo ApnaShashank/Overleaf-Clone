@@ -21,6 +21,14 @@ Write, compile, and preview your LaTeX documents in real-time.
     \\item Responsive mobile design
 \\end{itemize}
 
+\\section{Code Example}
+Here is an example of code rendering:
+\\begin{verbatim}
+function helloWorld() {
+  console.log("Hello, World!");
+}
+\\end{verbatim}
+
 \\end{document}`;
 
 export default function Home() {
@@ -147,7 +155,7 @@ export default function Home() {
       <header className="h-14 border-b border-[var(--border)] flex items-center justify-between px-4 glass-panel z-30 shadow-lg">
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2 group cursor-pointer" onClick={() => {}}>
-            <div className="w-9 h-9 bg-[var(--primary)] rounded-lg flex items-center justify-center font-bold text-zinc-950 shadow-[0_0_15px_rgba(16,185,129,0.3)] group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
+            <div className="w-9 h-9 bg-[var(--primary)] rounded-lg flex items-center justify-center font-bold text-zinc-950 shadow-[0_0_15px_rgba(248,202,165,0.3)] group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
               <span className="text-xl">C</span>
             </div>
             <span className="text-xl font-bold tracking-tight hidden sm:block text-zinc-50 transition-colors">
@@ -172,7 +180,7 @@ export default function Home() {
         <div className="flex items-center gap-3">
           <button 
             onClick={compile}
-            className={`flex items-center gap-2 ${isCompiling ? 'bg-[var(--primary-light)] scale-95 opacity-80' : 'bg-[var(--primary)] hover:bg-[var(--primary-light)] btn-glow hover:-translate-y-0.5'} px-5 py-1.5 rounded-lg text-sm font-bold text-zinc-950 transition-all duration-300 shadow-[0_4px_14px_0_rgba(16,185,129,0.39)] hover:shadow-[0_6px_20px_rgba(16,185,129,0.23)] active:scale-95`}
+            className={`flex items-center gap-2 ${isCompiling ? 'bg-[var(--primary-light)] scale-95 opacity-80' : 'bg-[var(--primary)] hover:bg-[var(--primary-light)] btn-glow hover:-translate-y-0.5'} px-5 py-1.5 rounded-lg text-sm font-bold text-zinc-950 transition-all duration-300 shadow-[0_4px_14px_0_rgba(248,202,165,0.39)] hover:shadow-[0_6px_20px_rgba(248,202,165,0.23)] active:scale-95`}
           >
             {isCompiling ? 'Compiling...' : <><Play size={16} fill="currentColor" /> Compile</>}
           </button>
@@ -215,10 +223,10 @@ export default function Home() {
           </div>
         )}
         
-        <div className="flex-1 flex overflow-hidden">
+        <div className="flex-1 flex overflow-hidden p-3 md:p-5 gap-3 bg-[var(--background)]">
           <div 
-            style={{ width: !isMobile ? `${editorWidth}%` : '100%' }} 
-            className={`h-full ${isMobile && mobileView !== 'editor' ? 'hidden' : 'block'}`}
+            style={{ width: !isMobile ? `calc(${editorWidth}% - 6px)` : '100%' }} 
+            className={`h-full rounded-2xl overflow-hidden shadow-2xl border border-[var(--border)] bg-[var(--sidebar)] ${isMobile && mobileView !== 'editor' ? 'hidden' : 'block'}`}
           >
             <Editor value={latex} onChange={setLatex} />
           </div>
@@ -226,17 +234,16 @@ export default function Home() {
           {/* Editor/Preview Resizer */}
           {!isMobile && (
             <div 
-              className="w-1 bg-transparent hover:bg-[var(--accent-teal)] cursor-col-resize z-10 transition-colors shrink-0 flex items-center justify-center group"
+              className="w-2 rounded-full bg-transparent hover:bg-[var(--accent-teal)]/30 cursor-col-resize z-10 transition-colors shrink-0 flex items-center justify-center group"
               onMouseDown={() => setActiveResizer('editor')}
             >
-              <div className="w-px h-full bg-[var(--border)] group-hover:bg-transparent" />
-              <div className="absolute w-1 h-8 bg-white/20 rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="absolute w-1 h-12 bg-white/10 rounded-full group-hover:bg-[var(--accent-teal)] transition-colors" />
             </div>
           )}
 
           <div 
-            style={{ width: !isMobile ? `${100 - editorWidth}%` : '100%' }} 
-            className={`h-full ${isMobile && mobileView !== 'preview' ? 'hidden' : 'block'}`}
+            style={{ width: !isMobile ? `calc(${100 - editorWidth}% - 6px)` : '100%' }} 
+            className={`h-full rounded-2xl overflow-hidden shadow-2xl border border-[var(--border)] bg-white ${isMobile && mobileView !== 'preview' ? 'hidden' : 'block'}`}
           >
             <Preview html={html} />
           </div>

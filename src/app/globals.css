@@ -2,15 +2,15 @@
 @import "katex/dist/katex.min.css";
 
 :root {
-  --background: #09090b;      /* zinc-950 */
+  --background: #1A0B22;      /* Meški Black */
   --foreground: #f4f4f5;      /* zinc-50 */
-  --primary: #10b981;         /* emerald-500 */
-  --primary-light: #34d399;   /* emerald-400 */
-  --accent-peach: #3b82f6;    /* blue-500 */
-  --accent-teal: #10b981;     /* emerald-500 */
-  --border: #27272a;          /* zinc-800 */
-  --sidebar: #18181b;         /* zinc-900 */
-  --header: #09090b;          /* zinc-950 */
+  --primary: #F8CAA5;         /* Perfect Peach */
+  --primary-light: #ffebd9;   /* Lighter Peach */
+  --accent-peach: #F8CAA5;    /* Perfect Peach */
+  --accent-teal: #F8CAA5;     /* Peach accent */
+  --border: rgba(248, 202, 165, 0.15); /* Soft peach border */
+  --sidebar: #13071a;         /* Darker variant of Meški Black */
+  --header: #13071a;          /* Darker variant of Meški Black */
 }
 
 body {
@@ -45,8 +45,8 @@ body {
 
 /* Custom Animations */
 @keyframes glow {
-  0%, 100% { box-shadow: 0 0 15px rgba(16, 185, 129, 0.2); }
-  50% { box-shadow: 0 0 25px rgba(16, 185, 129, 0.6); }
+  0%, 100% { box-shadow: 0 0 15px rgba(248, 202, 165, 0.2); }
+  50% { box-shadow: 0 0 25px rgba(248, 202, 165, 0.6); }
 }
 
 @keyframes slideIn {
@@ -63,8 +63,24 @@ body {
 }
 
 .glass-panel {
-  background: rgba(24, 24, 27, 0.7);
+  background: rgba(26, 11, 34, 0.7); /* Meški Black but slightly transparent */
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(248, 202, 165, 0.05); /* Peach border */
+}
+
+/* CodeMirror Theme Overrides for Seamless Integration */
+.cm-editor {
+  background-color: var(--sidebar) !important;
+}
+.cm-gutters {
+  background-color: var(--sidebar) !important;
+  border-right: 1px solid var(--border) !important;
+  color: #a1a1aa !important;
+}
+.cm-activeLine, .cm-activeLineGutter {
+  background-color: rgba(248, 202, 165, 0.05) !important;
+}
+.cm-selectionBackground, .cm-content ::selection {
+  background-color: rgba(248, 202, 165, 0.2) !important;
 }

@@ -28,7 +28,7 @@ export default function Sidebar({ sections = [], onSectionClick, onClose, width 
         </div>
         
         <div className="flex gap-2">
-           <button className="flex-1 flex items-center justify-center gap-2 bg-[var(--primary)] hover:bg-[var(--primary-light)] hover:-translate-y-0.5 py-2 rounded-lg text-[10px] font-bold text-zinc-950 transition-all duration-300 shadow-md hover:shadow-[0_0_15px_rgba(16,185,129,0.4)]">
+           <button className="flex-1 flex items-center justify-center gap-2 bg-[var(--primary)] hover:bg-[var(--primary-light)] hover:-translate-y-0.5 py-2 rounded-lg text-[10px] font-bold text-zinc-950 transition-all duration-300 shadow-md hover:shadow-[0_0_15px_rgba(248,202,165,0.4)]">
             <Plus size={14} /> NEW
           </button>
           <label htmlFor="fileUpload" className="flex-1 flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 hover:-translate-y-0.5 py-2 rounded-lg text-[10px] font-bold text-zinc-300 border border-white/5 cursor-pointer transition-all duration-300">
